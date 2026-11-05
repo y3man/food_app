@@ -1,0 +1,29 @@
+GET http://localhost:8000/items/
+Accept: application/json
+
+###
+
+POST http://localhost:8000/items/
+Content-Type: application/json
+
+{
+    "name": "onions",
+    "qty": "2"
+}
+
+###
+POST http://localhost:8000/items/
+Content-Type: application/json
+
+{
+    "name": "bread",
+    "qty": "1 loaf"
+}
+
+###
+PATCH http://localhost:8000/items/1
+Content-Type: application/json
+
+{
+    "checked": "True"
+}

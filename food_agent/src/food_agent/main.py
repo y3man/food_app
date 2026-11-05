@@ -1,11 +1,10 @@
-import os
-
+from dotenv import load_dotenv
 from pydantic_ai import Agent
-from pydantic_ai.mcp import MCPServerStdio
+from pydantic_ai.mcp import MCPToolset
 
-os.environ["GEMINI_API_KEY"] = "HAHA NOT HERE"
+load_dotenv()
 
-agent = Agent("google-gla:gemini-2.5-flash")
+mcp_server = MCPToolset("mcp.py")
+agent = Agent("google:gemini-3.8-flash", toolsets=[mcp_server])
 
-mcp_server = MCPServerStdio(command="python", args=["-m", "mcp.py"])
-agent = Agent("google-gla:gemini-2.5-flash", mcp_servers=[mcp_server])
+agent.to_cli_sync()

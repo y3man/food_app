@@ -1,17 +1,16 @@
 from sqlmodel import Field, Session, SQLModel, create_engine
 
 
-class User(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    name: str = Field(index=True)
-
 class ShoppingItem(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True)
-    qty: int = Field(default=1)
-    units: str = Field(default="pcs")
+    qty: str = Field()
+    checked: bool = Field(default=False)
 
-    added_by: int | None = Field(default=None, foreign_key="user.id")
+class Recipe(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    ingredients: str = Field(index=True)
+    instructions: str = Field()
 
 
 sqlite_file_name = "database.db"
