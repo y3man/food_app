@@ -1,4 +1,5 @@
-from sqlmodel import Field, Session, SQLModel, create_engine
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlmodel import Field, SQLModel
 
 
 class ShoppingItem(SQLModel, table=True):
@@ -7,23 +8,16 @@ class ShoppingItem(SQLModel, table=True):
     qty: str = Field()
     checked: bool = Field(default=False)
 
+
 class Recipe(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     ingredients: str = Field(index=True)
     instructions: str = Field()
 
 
-sqlite_file_name = "database.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
-
-connect_args = {"check_same_thread": False}
-engine = create_engine(sqlite_url, connect_args=connect_args)
+engine = create_async_engine("sqlite+aiosqlite:///database.db")
 
 
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
-
-
-def get_session():
-    with Session(engine) as session:
-        yield session
+async def create_db_and_tables():
+    async with engine.begin() as conn:
+        await conn.run_sync(SQLModel.metadata.create_all)
