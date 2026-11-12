@@ -39,8 +39,19 @@ async def read_items(session: SessionDep,
     items = session.exec(select(ShoppingItem).offset(offset).limit(limit)).all()
     return items
 
+@app.put("/items/{item_id}")
+async def replace_item(item_id: int, item: ShoppingItem, session: SessionDep) -> ShoppingItem:
+    stored_item = session.get(ShoppingItem, item_id)
+    if not stored_item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    item.id = item_id
+    session.merge(item)
+    session.commit()
+    session.refresh(stored_item)
+    return stored_item
+
 @app.patch("/items/{item_id}")
-def update_item(item_id: int, item: ShoppingItem, session: SessionDep) -> ShoppingItem:
+async def update_item(item_id: int, item: ShoppingItem, session: SessionDep) -> ShoppingItem:
     stored_item = session.get(ShoppingItem, item_id)
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
@@ -76,9 +87,32 @@ async def read_recipes(session: SessionDep,
     recipes = session.exec(select(Recipe).offset(offset).limit(limit)).all()
     return recipes
 
-@app.delete("/recipe/{recipe_id}")
-def delete_recipe(recipe_id: int, session: SessionDep):
-    recipe = session.get(ShoppingItem, recipe_id)
+@app.put("/recipes/{recipe_id}")
+async def replace_recipe(recipe_id: int, recipe: Recipe, session: SessionDep) -> Recipe:
+    stored_recipe = session.get(Recipe, recipe_id)
+    if not stored_recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    recipe.id = recipe_id
+    session.merge(recipe)
+    session.commit()
+    session.refresh(stored_recipe)
+    return stored_recipe
+
+@app.patch("/recipes/{recipe_id}")
+async def update_recipe(recipe_id: int, recipe: Recipe, session: SessionDep) -> Recipe:
+    stored_recipe = session.get(Recipe, recipe_id)
+    if not stored_recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    update_data = recipe.model_dump(exclude_unset=True)
+    stored_recipe.sqlmodel_update(update_data)
+    session.add(stored_recipe)
+    session.commit()
+    session.refresh(stored_recipe)
+    return stored_recipe
+
+@app.delete("/recipes/{recipe_id}")
+async def delete_recipe(recipe_id: int, session: SessionDep):
+    recipe = session.get(Recipe, recipe_id)
     if not recipe:
         raise HTTPException(status_code=404, detail="Recipe not found")
     session.delete(recipe)
