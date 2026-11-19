@@ -211,3 +211,6 @@ pyrightconfig.json
 
 database.db
 uv.lock
+
+# graphify-axet
+.graphify/
