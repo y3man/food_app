@@ -100,9 +100,13 @@ async def read_recipes(
     session: SessionDep,
     offset: int = 0,
     limit: Annotated[int, Query(le=100)] = 100,
+    verbose: bool = False
 ) -> list[Recipe]:
-    result = await session.exec(select(Recipe).offset(offset).limit(limit))
-    return result.all()
+    if verbose:
+        result = await session.exec(select(Recipe).offset(offset).limit(limit))
+        return result.all()
+    result = await session.exec(select(Recipe.id, Recipe.name).offset(offset).limit(limit))
+    return [Recipe(id=id, name=name) for id, name in result.all()]
 
 
 @app.put("/recipes/{recipe_id}")

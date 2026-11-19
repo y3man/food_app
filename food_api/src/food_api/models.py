@@ -11,7 +11,8 @@ class ShoppingItem(SQLModel, table=True):
 
 class Recipe(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    ingredients: str = Field(index=True)
+    name: str = Field(index=True)
+    ingredients: str = Field()
     instructions: str = Field()
 
 

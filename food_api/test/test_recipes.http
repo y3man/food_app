@@ -1,0 +1,12 @@
+POST http://localhost:8000/recipes/
+Content-Type: application/json
+
+{
+    "name": "Test recipe",
+    "ingredients": "1. item1\n2. item2",
+    "instructions": "1. ins1\n2. ins2"
+}
+
+###
+GET http://localhost:8000/recipes/?verbose=True
+Accept: : application/json
