@@ -109,6 +109,14 @@ async def read_recipes(
     return [Recipe(id=id, name=name) for id, name in result.all()]
 
 
+@app.get("/recipes/{recipe_id}")
+async def read_recipe(recipe_id: int, session: SessionDep) -> Recipe:
+    recipe = await session.get(Recipe, recipe_id)
+    if recipe is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    return recipe
+
+
 @app.put("/recipes/{recipe_id}")
 async def replace_recipe(recipe_id: int, recipe: Recipe, session: SessionDep) -> Recipe:
     stored_recipe = await session.get(Recipe, recipe_id)
