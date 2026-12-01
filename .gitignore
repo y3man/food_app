@@ -214,3 +214,6 @@ uv.lock
 
 # graphify-axet
 .graphify/
+
+# Kilo code
+.kilo/
